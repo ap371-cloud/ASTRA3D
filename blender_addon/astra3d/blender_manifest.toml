@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+id = "astra3d_ai_studio"
+name = "ASTRA3D AI Studio"
+tagline = "Local AI 3D creation: image-to-3D, agent automation, PBR, rigging"
+version = "0.1.0"
+maintainer = "ASTRA3D"
+type = ["add-on"]
+blender_version_min = "4.2.0"
+license = ["SPDX:MIT"]
+
+[permissions]
+network = "Backend runs on 127.0.0.1 only; no external calls are made by the add-on"
+files = "Reads reference images the user picks and writes assets into the ASTRA3D data folder"

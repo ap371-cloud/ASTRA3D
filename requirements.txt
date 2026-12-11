@@ -1,0 +1,13 @@
+# Core backend (no AI frameworks). Versions are floors, not ceilings:
+# requirements.lock.txt holds the exact versions that were actually installed
+# and tested on the target machine.
+fastapi>=0.115,<0.120
+uvicorn[standard]>=0.34,<0.40
+pydantic>=2.9,<3
+python-multipart>=0.0.12
+psutil>=6.0
+numpy>=1.26,<3
+pillow>=10.4
+trimesh>=4.4
+scipy>=1.13
+huggingface-hub>=0.26

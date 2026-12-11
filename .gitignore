@@ -1,0 +1,40 @@
+﻿# local / runtime
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Blender
+*.blend1
+*.blend2
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ASTRA3D runtime (real data lives in %LOCALAPPDATA%\ASTRA3D)
+.astra3d/
+logs/
+generated/
+exports/
+
+# never commit model weights or vendored upstream repos
+weights/
+vendor/
+model_registry/cache/
+
+# local secrets/config overrides
+config.local.json
+.env
+.env.*
+
+# test artifacts
+tests/last_*.json
+tests/_tmp*
+temp/
+
+studio/__pycache__/
+ASTRA3D Studio.lnk

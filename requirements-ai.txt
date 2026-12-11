@@ -1,0 +1,20 @@
+# AI inference stack. Install AFTER requirements.txt.
+# PyTorch comes from the CUDA wheel index (see setup.ps1) so no CUDA Toolkit
+# install is required — the wheel ships its own runtime. Tested combination on
+# the target machine (RTX 3050 6 GB) is frozen in requirements.lock.txt.
+torch>=2.4
+torchvision>=0.19
+# TripoSR's vendored tsr/ code does not use transformers; diffusers does.
+transformers>=4.44,<5
+einops>=0.7
+omegaconf>=2.3
+PyMCubes>=0.1.4      # provides the `mcubes` module behind the torchmcubes shim
+rembg>=2.0.50
+onnxruntime>=1.18
+imageio>=2.34
+opencv-python-headless>=4.9
+# optional but used by the text-to-3D chain
+diffusers>=0.31,<0.36   # >=0.36 needs huggingface-hub 1.x, which transformers<5 rejects
+accelerate>=1.0
+safetensors>=0.4
+xatlas>=0.0.9
