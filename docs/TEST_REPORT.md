@@ -230,7 +230,7 @@ persistence: the add-on auto-loaded from user preferences, the stored
 
 ```
 blender --background --factory-startup --python tests/blender_deliver.py -- \
-    "<mesh>.glb" "C:\Users\ARYAN PANDEY\OneDrive\Desktop\ASTRA3D-Output\image-to-3d" astronaut
+    "<mesh>.glb" "<output-dir>" astronaut
 ```
 
 Input: `mesh_normalized.glb` from job `job_1a2604ef1b7_3b14`.

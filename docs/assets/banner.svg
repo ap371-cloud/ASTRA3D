@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="ASTRA3D - local AI 3D studio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101017"/>
+      <stop offset="0.55" stop-color="#171720"/>
+      <stop offset="1" stop-color="#0d0d13"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.1" r="0.8">
+      <stop offset="0" stop-color="#f0a04b" stop-opacity="0.35"/>
+      <stop offset="0.55" stop-color="#8b5cf6" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffd59e"/>
+      <stop offset="0.45" stop-color="#f0a04b"/>
+      <stop offset="0.75" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#glow)"/>
+
+  <g stroke="#ffffff" stroke-opacity="0.05">
+    <path d="M0 80 H1200 M0 160 H1200 M0 240 H1200"/>
+    <path d="M200 0 V320 M400 0 V320 M600 0 V320 M800 0 V320 M1000 0 V320"/>
+  </g>
+
+  <g fill="none" stroke="#f0a04b" stroke-opacity="0.35">
+    <ellipse cx="990" cy="150" rx="150" ry="58" transform="rotate(-18 990 150)"/>
+    <ellipse cx="990" cy="150" rx="150" ry="58" transform="rotate(22 990 150)"/>
+    <circle cx="990" cy="150" r="52" stroke-opacity="0.28"/>
+  </g>
+  <circle cx="990" cy="150" r="6" fill="#f0a04b"/>
+  <circle cx="1116" cy="97" r="3.5" fill="#c084fc"/>
+  <circle cx="872" cy="209" r="3.5" fill="#7dd3fc"/>
+
+  <g fill="#ffffff" fill-opacity="0.55" font-family="Consolas, monospace" font-size="13">
+    <text x="80" y="86">// one image in</text>
+    <text x="80" y="264">// a real mesh out</text>
+  </g>
+
+  <text x="78" y="176" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="6" fill="url(#title)">ASTRA3D</text>
+  <text x="82" y="216" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#a8a8b8" letter-spacing="2.5">local AI 3D studio · TripoSR · Blender 5.2 · zero cloud</text>
+
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#d6d6e2">
+    <rect x="82" y="240" width="96" height="26" rx="13" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="105" y="258">100% local</text>
+    <rect x="190" y="240" width="86" height="26" rx="13" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="211" y="258">MIT code</text>
+    <rect x="288" y="240" width="128" height="26" rx="13" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="306" y="258">6 GB VRAM ok</text>
+  </g>
+</svg>

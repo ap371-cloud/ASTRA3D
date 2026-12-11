@@ -1,143 +1,183 @@
-# ASTRA3D AI Studio
+<div align="center">
 
-A fully local AI 3D creation studio: a native Blender add-on plus a Python
-backend on `127.0.0.1`. It turns one reference image into a real mesh with
-TripoSR, drives Blender from natural language through a registered operation
-system, and finishes assets with PBR materials, geometry repair, rigging,
-animation, validation and export.
+<img src="docs/assets/banner.svg" alt="ASTRA3D — local AI 3D studio" width="100%">
 
-No cloud inference, no paid APIs, no telemetry, no asset uploads. Network access
-happens exactly once, while you install Python packages and model weights; after
-that the whole thing runs offline (offline mode is on by default).
+<br>
 
----
+![local only](https://img.shields.io/badge/runtime-100%25_local-6f42c1?style=for-the-badge&logo=wifi&logoColor=white)
+![python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![blender](https://img.shields.io/badge/blender-4.2%20%E2%86%92%205.2-EA7600?style=for-the-badge&logo=blender&logoColor=white)
+![gpu](https://img.shields.io/badge/6%20GB%20VRAM-enough-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
+![license](https://img.shields.io/badge/licence-MIT-yellow?style=for-the-badge)
+![tests](https://img.shields.io/badge/backend%20tests-15%20passed-2ea043?style=for-the-badge&logo=pytest&logoColor=white)
 
-## What is actually working
+### Drop in a picture. Walk away with a mesh in Blender.
 
-Every row below was run on this machine and the numbers come from the test logs.
-Nothing in this table is aspirational.
+No API keys, no accounts, no upload. Just a local FastAPI backend, real model
+weights, and a Blender add-on that actually talks to it.
 
-| Area | Status | Evidence |
-|---|---|---|
-| Blender add-on registration, 35 operators, 5 panels | TESTED | `tests/blender_smoke.py` registers and unregisters cleanly |
-| Procedural blueprints (20 types: humanoid, sword, temple, pillar, stairs, rock, tree…) | TESTED | smoke: humanoid 2 212 verts / 2 206 faces; temple built, repaired, decimated |
-| PBR material presets (18) | TESTED | smoke: steel preset applied, validation pass |
-| Rigging | TESTED | smoke: 20-bone humanoid rig reusing vertex groups; deep: 22-bone IK rig, 2 IK constraints |
-| Animation clips (idle/walk/run/jump/wave) | TESTED | smoke: idle 48 frames; deep: walk 45 F-curves |
-| Geometry repair, normals, decimate, LODs, booleans | TESTED | smoke: LOD levels; deep: boolean 6 → 233 faces, validation 100/100 |
-| Validation report (object + scene) | TESTED | smoke: object score 96/100 |
-| Lighting, camera, fog, render preview | TESTED | smoke: EEVEE 256×256 preview, 85 KB |
-| Export GLB/GLTF/OBJ/FBX/STL/PLY/BLEND | TESTED | smoke: each exporter writes only its own files |
-| UV unwrap + Cycles texture bake | TESTED | deep: 512×512 bake in 2.44 s, pixel spread 0.98, PNG 75 383 B; real TripoSR mesh: coverage 0.9563, bake 0.24 s |
-| Baked GLB with embedded texture | TESTED | deep: 170 176 B, 1 embedded image; real mesh: 22 469 476 B, 1 embedded image |
-| Natural-language agent (deterministic parser → plan → execute) | TESTED | deep: 5-step plan executed live, `schema_parity.in_sync=true` |
-| Backend API, job queue, cancellation, hardware monitor | TESTED | pytest 15/15; install, verify, inference and repair jobs driven through HTTP; `/openapi.json` builds |
-| Blender add-on install + reconnect | TESTED | installed into 5.2 user add-ons, prefs saved, re-launch auto-loads it and `/health` answers |
-| TripoSR image-to-3D | TESTED | `robot.png` at 256³: 77 716 verts / 155 428 faces, 17.11 s total, watertight, 0 validation errors; verify job `INSTALLED` in 12.91 s |
-| Real AI mesh finished in Blender | TESTED | import → 88/100 → UV 0.9563 → 512² bake 0.24 s → 22.5 MB baked GLB, 9/9 checks |
-| U²-Net background matting | TESTED | 0.61–0.88 s, centre alpha 255, corners 0, 74.89 % transparent |
-| Text-to-3D (DreamShaper 8 → TripoSR) | TESTED | real job: 30-step image in 11.26 s → 45 414 verts / 90 828 faces in 33.15 s total, watertight, 0 errors |
-| Facial sculpting, hair grooming, retopology, cloth sim, multi-view | NOT IMPLEMENTED | the interpreter says so explicitly instead of faking output |
+[**Quick start**](#-quick-start) · [**Studio app**](#-studio-app) · [**What works**](#-what-actually-works) · [**Models**](#-the-models) · [**Docs**](#-documentation)
 
-If a feature is not marked TESTED in your own checkout, treat it as unproven.
-`docs/TEST_REPORT.md` explains exactly how each number was produced and how to
-reproduce it.
+</div>
 
 ---
 
-## Requirements
+## 🖼 One prompt, one real mesh
 
-- Windows 10/11 (the scripts are PowerShell; the Python code is portable).
-- Blender 4.2+ / 5.x — tested on 5.2.0 LTS.
-- Python 3.10–3.12 for the backend venv.
-- GPU with CUDA, 6 GB VRAM is enough for TripoSR at 256³ with chunking
-  (tested target: RTX 3050 6 GB, ~4.7 GB free VRAM).
-- ~6 GB disk for the venv + AI stack, ~2 GB for weights.
+<div align="center">
 
-CPU-only works too: image-to-3D becomes slower, not unsupported.
+<img src="docs/assets/prompt.png" width="46%" alt="DreamShaper 8 output: a ceramic astronaut figurine">
+<img src="docs/assets/render-text-to-3d.png" width="52%" alt="The generated mesh rendered in Blender with EEVEE">
 
-## Quick start
+<sub>Text prompt → DreamShaper 8 → U²-Net matting → TripoSR → UV unwrap → 1024² bake → EEVEE render.
+One honest job: <b>33.15 s</b>, <b>45,414 verts</b> / <b>90,828 faces</b>, watertight, 0 validation errors.</sub>
+
+</div>
+
+```
+  image / prompt          backend (127.0.0.1:8765)              Blender 5.2
+ ┌──────────────┐        ┌───────────────────────────┐        ┌────────────────┐
+ │ photo.png    │───────▶│  U²-Net  background matte │        │  import GLB    │
+ │ "a sword…"   │        │  DreamShaper 8  (text)    │        │  UV + bake     │
+ └──────────────┘        │  TripoSR  →  triplane     │───────▶│  validate      │
+                         │  marching cubes → mesh    │  .glb  │  export 7 fmt  │
+                         │  single-job GPU queue     │        │  35 operators  │
+                         └───────────────────────────┘        └────────────────┘
+```
+
+## 🚀 Quick start
 
 ```powershell
+git clone https://github.com/ap371-cloud/ASTRA3D.git
 cd ASTRA3D
-powershell -ExecutionPolicy Bypass -File .\setup.ps1     # one-time, needs internet
+powershell -ExecutionPolicy Bypass -File .\setup.ps1     # one time, needs internet
 powershell -ExecutionPolicy Bypass -File .\start.ps1     # backend on 127.0.0.1:8765
 ```
 
-Then in Blender: **Edit → Preferences → Add-ons → Install…** pick
-`blender_addon/astra3d` (or zip that folder), enable it, open the **ASTRA3D**
-sidebar tab. The add-on can auto-start the backend for you once the paths in its
-preferences are correct.
+Then either **double-click `ASTRA3D Studio.bat`**, or install the add-on in
+Blender: **Edit → Preferences → Add-ons → Install…** → pick
+`blender_addon/astra3d` → enable → open the **ASTRA3D** tab in the 3D viewport.
 
-Install the model weights from the add-on's **Models & Hardware** panel (one
-time, with `ASTRA3D_OFFLINE=0`) or directly:
+Install weights once (Models panel, or straight over HTTP):
 
 ```powershell
 curl.exe -X POST http://127.0.0.1:8765/api/models/triposr/install
 curl.exe -X POST http://127.0.0.1:8765/api/models/triposr/verify
 ```
 
-Verify runs one real inference and writes `.verify.json` into the model folder
-(weight sizes + mtimes). `GET /api/models` reports `INSTALLED` only while those
-files still match, so a re-download or a swapped checkpoint drops the model back
-to `INSTALLED_NOT_VERIFIED` instead of claiming it is ready.
+After that everything runs offline — offline mode is the default.
 
-`docs/INSTALLATION.md` has the long version, including how to point Blender at
-the backend venv.
+## 🖥 Studio app
 
----
+A Tkinter window that hides the whole stack: **choose image → Image → 3D →
+mesh opens in Blender.**
 
-## Repository layout
+| | |
+|---|---|
+| **Image → 3D** | TripoSR at 128 / 256 / 320 marching-cube resolution |
+| **Text → 3D** | DreamShaper 8 (steps + seed) → matting → TripoSR |
+| **Automatic** | starts the backend if `:8765` is quiet, opens Blender on finish |
+| **Result** | preview, `Open in Blender`, `Open folder`, `Save GLB…`, cancel |
+
+Verified end to end through the app's own code: `image_to_3d` finished in
+**6.5 s**, **73,392 verts / 146,780 faces**, preview shown, Blender hand-off
+imported **272,305 verts / 90,828 faces**. Details: [`studio/README.md`](studio/README.md).
+
+## ✅ What actually works
+
+Every row was run on an RTX 3050 6 GB laptop and the numbers come from the logs
+in [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md). If a row is not `TESTED`, it is
+not claimed.
+
+| Area | Status | Evidence |
+|---|:---:|---|
+| TripoSR image → 3D | ✅ TESTED | 77,716 verts / 155,428 faces, 17.1 s, watertight, 0 errors |
+| Text → 3D (DreamShaper + TripoSR) | ✅ TESTED | 33.2 s total, 45,414 verts / 90,828 faces, watertight |
+| U²-Net background matting | ✅ TESTED | 0.6–0.9 s, 74.9 % transparent, centre alpha 255 |
+| Add-on registration — 35 operators, 5 panels | ✅ TESTED | clean register / unregister, auto-loads on relaunch |
+| UV unwrap + Cycles bake | ✅ TESTED | real mesh: coverage 0.956, 1024² bake, texture embedded in GLB |
+| Geometry repair, normals, decimate, LODs, booleans | ✅ TESTED | boolean 6 → 233 faces, validation 100/100 |
+| Rigging + animation clips | ✅ TESTED | 22-bone IK rig, 2 IK constraints, 45 F-curves walk cycle |
+| 18 PBR material presets · 20 procedural blueprints | ✅ TESTED | steel preset, humanoid 2,212 verts / 2,206 faces |
+| Natural-language agent | ✅ TESTED | deterministic parse → validated plan → undo per step |
+| Backend API, queue, cancel, VRAM monitor | ✅ TESTED | `pytest` **15/15**, `/openapi.json` builds |
+| Facial sculpting, retopology, cloth sim, multi-view | ⛔ NOT IMPLEMENTED | says so out loud instead of faking a result |
+
+<details>
+<summary><b>Why the status column can be trusted</b></summary>
+
+`verify` runs a real inference and writes `.verify.json` into the weight folder
+(file sizes + mtimes). `GET /api/models` only reports `INSTALLED` while that
+fingerprint still matches; a swapped or half-downloaded checkpoint falls back to
+`INSTALLED_NOT_VERIFIED` / `PARTIAL` instead of pretending to be ready. The
+DreamShaper snapshot also needs `.install_complete.json`, because a cancelled
+snapshot download leaves plausible-looking files behind.
+
+</details>
+
+## 🧠 How the agent stays safe
+
+The backend **never imports `bpy`**. It emits steps against an operation
+contract (`agent/operations.py`); the add-on validates the same contract before
+touching your scene (`core/registry.py`) and both schemas are compared at plan
+time — a mismatch is reported, not ignored. Every step names its target,
+destructive steps need confirmation, each step pushes an undo point, and a plan
+can roll back. Prompt text has no path to shell execution.
+
+## 📦 The models
+
+| Model | Role | Licence | Size |
+|---|---|---|---|
+| [TripoSR](https://github.com/VAST-AI-Research/TripoSR) | single image → triplane → mesh | MIT | ~1.7 GB |
+| [U²-Net](https://github.com/danielgatis/rembg) (via rembg) | background matting | Apache-2.0 | ~176 MB |
+| [DreamShaper 8](https://huggingface.co/Lykon/DreamShaper) | optional prompt → image | CreativeML OpenRAIL++-M | ~2.0 GB |
+
+Weights land in `%LOCALAPPDATA%\ASTRA3D\weights`, never next to the source, so
+OneDrive/Dropbox never sync multi-GB binaries. Override the location with
+`ASTRA3D_HOME`.
+
+## 🖥 Hardware reality
+
+- **Tested on:** RTX 3050 6 GB Laptop, i5-13500H, 16 GB RAM, Windows 11.
+- One GPU job at a time, chunked TripoSR, models unloaded when VRAM is tight.
+- **CPU-only works** — image → 3D is just slower, not unsupported.
+- First generation after a cold start is slower (weights load); later ones reuse
+  the resident model.
+
+## 🗂 Repository layout
 
 ```
 ASTRA3D/
-  backend/astra3d/          FastAPI backend: jobs, inference, models, agent planner
-    agent/                  interpreter, lexicon, planner, op contract, recovery, LLM bridge
-    api/app.py              HTTP surface (health, models, jobs, agent, config, logs)
-    geometry/                mesh inspection + repair helpers (no bpy)
-    hardware/monitor.py      CPU/RAM/GPU/VRAM snapshot
-    inference/runtime.py     VRAM budget, single-job GPU queue, model unloading
-    jobs/                    queue, SQLite store, handlers
-    models/                  adapters: TripoSR, U²-Net, DreamShaper, installer
-    validation/report.py     artifact validation
-  blender_addon/astra3d/    the add-on (legacy add-on and 4.2+ extension manifest)
-    core/                    snapshot, materials, builders, rigging, animation,
-                             validation, exporters, registry (35 ops)
-    ops/                     35 bpy operators
-    client.py                HTTP client + backend launcher
-  model_registry/registry.json   model metadata, licences, install specs
-  tests/                    backend pytest + two headless Blender harnesses
-  docs/                     installation, architecture, models, offline, tests…
-  setup.ps1 start.ps1 stop.ps1
+├─ backend/astra3d/       FastAPI: jobs, inference runtime, models, agent planner
+│  ├─ agent/              interpreter, lexicon, planner, op contract, recovery
+│  ├─ api/app.py          HTTP surface (health, models, jobs, agent, logs)
+│  ├─ inference/          VRAM budget, single-job GPU queue, unload
+│  └─ models/             TripoSR, U²-Net, DreamShaper adapters + installer
+├─ blender_addon/astra3d/ 35 operators, 5 panels, client, registries
+├─ studio/                desktop app + Blender hand-off script
+├─ model_registry/        model metadata, licences, pinned install specs
+├─ tests/                 pytest suite + headless Blender harnesses
+└─ docs/                  install, architecture, models, offline, test report
 ```
 
-Runtime data (venv, weights, vendor source, generated assets, SQLite, logs) lives
-in `%LOCALAPPDATA%\ASTRA3D` by default, **not** next to the source, so OneDrive
-never syncs multi-GB binaries. Override with the `ASTRA3D_HOME` environment
-variable.
+## 📚 Documentation
 
-## How the agent stays safe
+| | |
+|---|---|
+| [Installation](docs/INSTALLATION.md) | venv, CUDA wheels, add-on wiring |
+| [Architecture](docs/ARCHITECTURE.md) | request → job → GPU → artifact |
+| [Model compatibility](docs/MODEL_COMPATIBILITY.md) | VRAM budgets, resolutions |
+| [Model licences](docs/MODEL_LICENSES.md) | what you may do with the weights |
+| [Offline mode](docs/OFFLINE_MODE.md) | what still phones home (nothing) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | CUDA, ports, Blender paths |
+| [Test report](docs/TEST_REPORT.md) | every number, with the command that produced it |
+| [Roadmap](docs/DEVELOPMENT_ROADMAP.md) | honest next steps |
 
-The backend never imports `bpy`. It emits steps against a shared operation
-contract (`agent/operations.py`), the add-on validates the same contract before
-touching the scene (`core/registry.py`), and the two schemas are compared at plan
-time — a mismatch is reported, not ignored. Every step names its target
-explicitly; destructive steps need confirmation; each step pushes an undo point
-and a plan can roll back. There is no shell execution path from prompt text.
+## ⚖ Licence
 
-## Documentation
+Project code is **MIT**. Model weights keep their own licences — see
+[`docs/MODEL_LICENSES.md`](docs/MODEL_LICENSES.md).
 
-- [Installation](docs/INSTALLATION.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Model compatibility & hardware](docs/MODEL_COMPATIBILITY.md)
-- [Model licences](docs/MODEL_LICENSES.md)
-- [Offline mode](docs/OFFLINE_MODE.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Test report](docs/TEST_REPORT.md)
-- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
-
-## Licence
-
-Project code: MIT. Bundled/downloaded models keep their own licences — see
-`docs/MODEL_LICENSES.md`. TripoSR code and weights are MIT; U²-Net weights are
-Apache-2.0; DreamShaper 8 is CreativeML OpenRAIL++-M.
+<div align="center">
+<sub>Built offline-first. If it isn't in the test report, it isn't claimed.</sub>
+</div>
